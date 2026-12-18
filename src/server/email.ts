@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 import { db } from "@/db";
 import { emails, orderEvents, orderItems, orders, productVariants, products, refunds } from "@/db/schema";
 import { orderNumber, STORE_NAME } from "@/lib/constants";
+import { isUndeliverable } from "@/lib/email-address";
 import { env } from "@/lib/env";
 import {
   AdminAlertEmail,
@@ -139,8 +140,8 @@ export async function deliverPendingEmails({ limit = 20 }: { limit?: number } = 
 
   for (const row of claimed) {
     // Defence in depth: never mail placeholder addresses.
-    if (/@example\.com$/i.test(row.to)) {
-      await db.update(emails).set({ status: "skipped", error: "example.com" }).where(eq(emails.id, row.id));
+    if (isUndeliverable(row.to)) {
+      await db.update(emails).set({ status: "skipped", error: "reserved test address" }).where(eq(emails.id, row.id));
       report.skipped++;
       continue;
     }
