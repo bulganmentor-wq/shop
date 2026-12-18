@@ -238,7 +238,7 @@ export function ProductView({
         </div>
 
         <Link
-          href={`?stylist=1`}
+          href={`?stylist=1&ask=${encodeURIComponent(`«${product.name}»-ийн талаар зөвлөгөө өгөөч`)}`}
           scroll={false}
           className="flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >

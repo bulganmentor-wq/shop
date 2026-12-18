@@ -29,8 +29,14 @@ export function CompareView({ catalog, specs }: { catalog: CatalogItem[]; specs:
   }
 
   const specLabels = [...new Set(items.flatMap((p) => (specs[p.id] ?? []).map(([k]) => k)))];
+  // "AI summary" — MOCK (PDF §10): computed here from price and rating, no model involved.
   const cheapest = items.reduce((a, b) => (b.priceMnt < a.priceMnt ? b : a));
-  const topRated = items.reduce((a, b) => (b.ratingAvg > a.ratingAvg ? b : a));
+  const rated = items.filter((p) => p.ratingCount > 0);
+  // Most loved: rating weighted by review count (Bayesian-style prior of 4.0 over 5 reviews).
+  const loved = (p: CatalogItem) => (p.ratingAvg * p.ratingCount + 4 * 5) / (p.ratingCount + 5);
+  const mostLoved = rated.length ? rated.reduce((a, b) => (loved(b) > loved(a) ? b : a)) : null;
+  // Best value: most "love" per tugrik.
+  const bestValue = rated.length ? rated.reduce((a, b) => (loved(b) / b.priceMnt > loved(a) / a.priceMnt ? b : a)) : cheapest;
 
   const rows: { label: string; render: (p: CatalogItem) => React.ReactNode }[] = [
     { label: "Үнэ", render: (p) => <span className="tabular-nums">{formatMnt(p.priceMnt)}</span> },
@@ -56,18 +62,31 @@ export function CompareView({ catalog, specs }: { catalog: CatalogItem[]; specs:
     <div className="space-y-10">
       {items.length > 1 && (
         <div className="rounded-2xl bg-muted p-5 text-sm">
-          <p className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-            <span>Товч дүгнэлт</span>
+          <p className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
+            <span>AI дүгнэлт</span>
             <span className="rounded-full bg-background px-2 py-0.5">жишээ контент</span>
           </p>
-          <p>
-            Хамгийн хямд нь <strong>{cheapest.name}</strong> ({formatMnt(cheapest.priceMnt)}).{" "}
-            {topRated.ratingCount > 0 && (
-              <>
-                Хамгийн өндөр үнэлгээтэй нь <strong>{topRated.name}</strong> ({topRated.ratingAvg.toFixed(1)}).
-              </>
-            )}
-          </p>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl bg-background p-4">
+              <dt className="text-xs text-muted-foreground">Үнэ цэнээрээ шилдэг</dt>
+              <dd className="mt-1">
+                <strong>{bestValue.name}</strong> · {formatMnt(bestValue.priceMnt)}
+                {bestValue.ratingCount > 0 && ` · ${bestValue.ratingAvg.toFixed(1)} од`}
+              </dd>
+            </div>
+            <div className="rounded-xl bg-background p-4">
+              <dt className="text-xs text-muted-foreground">Хамгийн их таалагдсан</dt>
+              <dd className="mt-1">
+                {mostLoved ? (
+                  <>
+                    <strong>{mostLoved.name}</strong> · {mostLoved.ratingAvg.toFixed(1)} од, {mostLoved.ratingCount} сэтгэгдэл
+                  </>
+                ) : (
+                  "Сэтгэгдэл хангалтгүй"
+                )}
+              </dd>
+            </div>
+          </dl>
         </div>
       )}
       <div className="overflow-x-auto">

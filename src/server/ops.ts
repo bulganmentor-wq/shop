@@ -18,6 +18,12 @@ export async function rateLimit(key: string, limit: number, windowSec: number): 
   return Number(rows[0]?.count ?? 0) <= limit;
 }
 
+/** Housekeeping (cron): drops rate-limit windows older than two days. */
+export async function pruneRateLimits(): Promise<number> {
+  const res = await db.execute(sql`DELETE FROM rate_limits WHERE window_start < now() - interval '2 days' RETURNING 1`);
+  return (Array.isArray(res) ? res : ((res as unknown as { rows?: unknown[] }).rows ?? [])).length;
+}
+
 export type EmailType =
   | "order.confirmation"
   | "order.shipped"
