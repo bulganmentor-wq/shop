@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { reconcileReceipts } from "@/server/ebarimt";
+import { pruneRateLimits } from "@/server/ops";
 import { reconcile } from "@/server/payments";
 
 /** Vercel Cron (every 5 min, vercel.json). Authorization: Bearer CRON_SECRET. */
@@ -19,5 +20,6 @@ export async function GET(request: Request) {
     console.error("[reconcile] receipts failed", e instanceof Error ? e.message : e);
     return null;
   });
-  return Response.json({ payments, receipts }, { headers: { "Cache-Control": "no-store" } });
+  const pruned = await pruneRateLimits().catch(() => null);
+  return Response.json({ payments, receipts, pruned }, { headers: { "Cache-Control": "no-store" } });
 }

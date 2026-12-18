@@ -87,3 +87,13 @@
     @apply font-serif;
   }
 }
+
+/* Visual search scan line (mock). */
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(300%);
+  }
+}

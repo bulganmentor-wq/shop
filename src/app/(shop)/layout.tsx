@@ -3,6 +3,7 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { CartDrawer } from "@/components/shop/cart";
 import { CompareTray } from "@/components/shop/saved";
+import { Stylist } from "@/components/stylist/stylist";
 
 export default function ShopLayout({ children }: LayoutProps<"/">) {
   return (
@@ -13,6 +14,9 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       <CartDrawer />
       <Suspense fallback={null}>
         <CompareTray />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Stylist />
       </Suspense>
     </>
   );

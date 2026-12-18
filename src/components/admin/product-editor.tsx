@@ -1,7 +1,7 @@
 "use client";
 
 import { upload } from "@imagekit/next";
-import { ArrowDown, ArrowUp, ImagePlus, Link2, Plus, Trash2, Video } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Link2, Plus, Sparkles, Trash2, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -138,6 +138,23 @@ export function ProductEditor({ initial, categories, imagekitEnabled }: { initia
           <Field label="Тайлбар" error={err("description")}>
             <Textarea value={p.description} onChange={(e) => set("description", e.target.value)} rows={6} maxLength={5000} />
           </Field>
+          <div className="-mt-2 flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={!p.name.trim()}
+              onClick={() => {
+                const category = categories.find((c) => c.id === p.categoryId)?.name ?? "";
+                set("description", draftDescription(p.name, category, p.brand, lines(p.highlights)));
+                toast.message("Загвар бичвэр орууллаа (жишээ контент). Хадгалахаас өмнө засаарай.");
+              }}
+            >
+              <Sparkles /> AI-аар бичих
+            </Button>
+            <span className="text-xs text-muted-foreground">жишээ контент · загвар бичвэр</span>
+          </div>
           <Field label="Онцлог (мөр бүрт нэг)" error={err("highlights")}>
             <Textarea value={p.highlights} onChange={(e) => set("highlights", e.target.value)} rows={3} />
           </Field>
@@ -507,4 +524,14 @@ function Field({ label, error, hint, children }: { label: string; error?: string
       {error ? <span className="text-xs text-destructive">{error}</span> : hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
     </label>
   );
+}
+
+/** "Generate with AI" — MOCK (PDF §10): a fixed template, no model call. */
+function draftDescription(name: string, category: string, brand: string, highlights: string[]): string {
+  const hl = highlights.filter(Boolean).slice(0, 3);
+  return [
+    `${name} нь ${brand || "Maison"}-ийн ${category ? category.toLowerCase() + " ангиллын " : ""}өдөр тутам хэрэглэхэд зориулсан, цэвэрхэн дизайнтай бүтээгдэхүүн.`,
+    hl.length ? `Онцлог: ${hl.join(", ").toLowerCase()}.` : "Чанартай материал, удаан эдэлгээтэй хийцтэй.",
+    "Гэрийн аль ч өрөөнд дулаахан, тайван уур амьсгал нэмнэ.",
+  ].join(" ");
 }

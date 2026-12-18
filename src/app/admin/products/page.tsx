@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { adminMain, AdminHeader, PRODUCT_STATUS, Tone } from "@/components/admin/bits";
+import { ReindexButton } from "@/components/admin/reindex-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -37,6 +38,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   return (
     <main className={adminMain}>
       <AdminHeader title="Бараа" subtitle={`${list.length} бараа`}>
+        <ReindexButton />
         <Link href="/admin/products/new" className={buttonVariants()}>
           <Plus /> Шинэ бараа
         </Link>
