@@ -1,7 +1,8 @@
 "use client";
 
 import { ReceiptText } from "lucide-react";
-import { useState, useTransition } from "react";
+import QRCode from "qrcode";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatMnt } from "@/lib/format";
@@ -69,7 +70,13 @@ export function EbarimtPanel({ orderId, recipient, issuedDdtd }: { orderId: numb
               {receipt.org ? "Байгууллагын баримтад сугалаа олгогддоггүй." : "Баримт гарсан. eBarimt аппаас ДДТД-ээр харна уу."}
             </dd>
           )}
-          <dd className="col-span-2 mt-2 text-xs text-muted-foreground">Сугалааны дугаараа одоо хадгалж аваарай: дахин харуулахгүй.</dd>
+          {receipt.qrData && (
+            <dd className="col-span-2 mt-3">
+              <ReceiptQr data={receipt.qrData} />
+              <p className="mt-2 text-xs text-muted-foreground">eBarimt аппаар уншуулж баримтаа бүртгүүлнэ үү.</p>
+            </dd>
+          )}
+          <dd className="col-span-2 mt-2 text-xs text-muted-foreground">Сугалааны дугаар, QR-аа одоо хадгалж аваарай: дахин харуулахгүй.</dd>
         </dl>
       ) : ddtd ? (
         <div className="mt-4 space-y-2">
@@ -103,6 +110,28 @@ export function EbarimtPanel({ orderId, recipient, issuedDdtd }: { orderId: numb
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Renders the receipt's qrData locally (never sent anywhere, never stored). */
+function ReceiptQr({ data }: { data: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    QRCode.toString(data, { type: "svg", margin: 1, errorCorrectionLevel: "M" })
+      .then((svg) => live && setSrc(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [data]);
+  if (failed) return <p className="text-xs text-muted-foreground">QR зурж чадсангүй. eBarimt аппаас ДДТД-ээр харна уу.</p>;
+  return (
+    <div className="size-44 rounded-xl bg-white p-2 ring-1 ring-border">
+      {/* eslint-disable-next-line @next/next/no-img-element -- local data: URL, nothing to optimise */}
+      {src ? <img src={src} alt="eBarimt баримтын QR код" className="size-full" /> : <div className="size-full animate-pulse rounded bg-muted" />}
     </div>
   );
 }
