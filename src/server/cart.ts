@@ -13,6 +13,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export type CartLine = {
   variantId: number;
+  sku: string;
   qty: number;
   productId: number;
   slug: string;
@@ -89,6 +90,7 @@ export async function readCart(cartId: string | null): Promise<Cart> {
   const rows = await db
     .select({
       variantId: cartItems.variantId,
+      sku: productVariants.sku,
       qty: cartItems.qty,
       productId: products.id,
       slug: products.slug,
@@ -111,6 +113,7 @@ export async function readCart(cartId: string | null): Promise<Cart> {
 
   const lines: CartLine[] = rows.map((r) => ({
     variantId: r.variantId,
+    sku: r.sku,
     qty: r.qty,
     productId: r.productId,
     slug: r.slug,

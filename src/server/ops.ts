@@ -1,0 +1,37 @@
+import "server-only";
+import { sql } from "drizzle-orm";
+import { db } from "@/db";
+import { emails } from "@/db/schema";
+import { env } from "@/lib/env";
+
+/**
+ * Fixed-window rate limit in Postgres (one atomic upsert).
+ * Returns true while the caller is within `limit` hits per `windowSec`.
+ */
+export async function rateLimit(key: string, limit: number, windowSec: number): Promise<boolean> {
+  const res = await db.execute(sql`
+    INSERT INTO rate_limits (key, window_start, count)
+    VALUES (${key}, to_timestamp(floor(extract(epoch from now()) / ${windowSec}) * ${windowSec}), 1)
+    ON CONFLICT (key, window_start) DO UPDATE SET count = rate_limits.count + 1
+    RETURNING count`);
+  const rows = (Array.isArray(res) ? res : (res as unknown as { rows: unknown[] }).rows) as { count: number }[];
+  return Number(rows[0]?.count ?? 0) <= limit;
+}
+
+export type EmailType = "order.confirmation" | "order.late_payment_refund" | "admin.payment_alert";
+
+/**
+ * Outbox: records an email to send exactly once (dedupe key). Delivery via
+ * Resend is wired in phase 9; until then rows stay `pending` — nothing is
+ * logged as "sent" that was not sent. @example.com recipients are skipped.
+ */
+export async function queueEmail(type: EmailType, dedupeKey: string, to: string | undefined, orderId?: number) {
+  if (!to || /@example\.com$/i.test(to)) return;
+  await db.insert(emails).values({ type, dedupeKey, to, orderId }).onConflictDoNothing({ target: emails.dedupeKey });
+}
+
+/** Admin alert (balance, settings, amount mismatch, late payment without stock). */
+export async function alertAdmin(kind: string, dedupeKey: string, orderId?: number) {
+  console.warn(`[alert] ${kind}`, orderId ? `order=${orderId}` : "");
+  await queueEmail("admin.payment_alert", `admin:${kind}:${dedupeKey}`, env().ADMIN_ALERT_EMAIL, orderId);
+}
