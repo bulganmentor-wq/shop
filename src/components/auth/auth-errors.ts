@@ -1,5 +1,7 @@
 /** Better Auth error codes → Mongolian messages. Falls back to a generic text. */
 const MESSAGES: Record<string, string> = {
+  COOKIE_BLOCKED:
+    "Нэвтэрсэн боловч энэ хөтөч нэвтрэлтийн cookie-г хадгалсангүй. Chrome эсвэл Firefox хөтчөөр http://localhost:3000 хаягийг нээнэ үү (Safari localhost дээр cookie хадгалдаггүй).",
   INVALID_EMAIL_OR_PASSWORD: "Имэйл эсвэл нууц үг буруу байна.",
   INVALID_EMAIL: "Имэйл хаяг буруу байна.",
   INVALID_PASSWORD: "Нууц үг буруу байна.",

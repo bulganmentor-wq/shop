@@ -49,22 +49,24 @@ export function HomeHero({ room }: { room: RoomItem[] }) {
   return (
     <section ref={ref} className="relative h-[200svh] motion-reduce:h-svh" aria-label="Нүүр">
       <div className="sticky top-0 h-svh overflow-hidden">
-        <Image
-          src="https://placehold.co/1920x1200/e9dfcf/6b5a48.png?text=Maison+%C2%B7+%D3%A8%D0%B4%D3%A9%D1%80"
-          alt="Өдрийн гэрэлтэй зочны өрөө (placeholder)"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <Image
-          src="https://placehold.co/1920x1200/2b211b/d8c3a5.png?text=Maison+%C2%B7+%D0%A8%D3%A9%D0%BD%D3%A9"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover"
-          style={{ opacity: progress }}
-        />
+        <div className="absolute inset-0">
+          <Image
+            src="https://placehold.co/1920x1200/e9dfcf/6b5a48.png?text=Maison+%C2%B7+%D3%A8%D0%B4%D3%A9%D1%80"
+            alt="Өдрийн гэрэлтэй зочны өрөө (placeholder)"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <Image
+            src="https://placehold.co/1920x1200/2b211b/d8c3a5.png?text=Maison+%C2%B7+%D0%A8%D3%A9%D0%BD%D3%A9"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            style={{ opacity: progress }}
+          />
+        </div>
         <div className="absolute inset-0 bg-linear-to-t from-black/45 via-black/10 to-transparent" />
 
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 sm:px-6 sm:pb-20">
