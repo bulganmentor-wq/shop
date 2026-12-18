@@ -456,6 +456,8 @@ export const emails = pgTable(
     providerId: text("provider_id"),
     attempts: integer("attempts").notNull().default(0),
     error: text("error"),
+    // Lease / backoff: a sender claims a row by pushing this forward; retries wait until it passes.
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }),
     createdAt: createdAt(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
   },

@@ -34,6 +34,7 @@ const EVENT_LABEL: Record<string, string> = {
   ebarimt_failed: "eBarimt алдаа",
   ebarimt_returned: "eBarimt буцаасан",
   email_queued: "Имэйл дараалалд",
+  email_sent: "Имэйл илгээсэн",
   email_skipped: "Имэйл алгассан",
 };
 

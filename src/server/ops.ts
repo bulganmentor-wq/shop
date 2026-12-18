@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { emails } from "@/db/schema";
 import { env } from "@/lib/env";
+import { kickEmailDelivery } from "./email";
 
 /**
  * Fixed-window rate limit in Postgres (one atomic upsert).
@@ -33,13 +34,15 @@ export type EmailType =
   | "admin.payment_alert";
 
 /**
- * Outbox: records an email to send exactly once (dedupe key). Delivery via
- * Resend is wired in phase 9; until then rows stay `pending` — nothing is
- * logged as "sent" that was not sent. @example.com recipients are skipped.
+ * Outbox: records an email to send exactly once (dedupe key). Delivery
+ * (server/email.ts) runs right after the response when possible and from the
+ * cron otherwise; a row is "sent" only after Resend accepted it.
+ * @example.com recipients are never queued.
  */
 export async function queueEmail(type: EmailType, dedupeKey: string, to: string | undefined, orderId?: number): Promise<boolean> {
   if (!to || /@example\.com$/i.test(to)) return false;
   const r = await db.insert(emails).values({ type, dedupeKey, to, orderId }).onConflictDoNothing({ target: emails.dedupeKey }).returning({ id: emails.id });
+  if (r.length > 0) kickEmailDelivery();
   return r.length > 0;
 }
 

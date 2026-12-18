@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { reconcileReceipts } from "@/server/ebarimt";
+import { deliverPendingEmails } from "@/server/email";
 import { pruneRateLimits } from "@/server/ops";
 import { reconcile } from "@/server/payments";
 
@@ -20,6 +21,11 @@ export async function GET(request: Request) {
     console.error("[reconcile] receipts failed", e instanceof Error ? e.message : e);
     return null;
   });
+  // Outbox last, so emails queued by this run go out in the same run.
+  const emails = await deliverPendingEmails({ limit: 50 }).catch((e) => {
+    console.error("[reconcile] emails failed", e instanceof Error ? e.message : e);
+    return null;
+  });
   const pruned = await pruneRateLimits().catch(() => null);
-  return Response.json({ payments, receipts, pruned }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ payments, receipts, emails, pruned }, { headers: { "Cache-Control": "no-store" } });
 }

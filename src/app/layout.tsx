@@ -23,9 +23,15 @@ const literata = Literata({
   axes: ["opsz"],
 });
 
+const DESCRIPTION = "Тавилга, гэрэлтүүлэг, керамик, нэхмэл эдлэл, ноосон хувцас. Улаанбаатарт хүргэнэ.";
+
 export const metadata: Metadata = {
+  // Absolute base for canonical / Open Graph URLs (inlined at build).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   title: { default: `${STORE_NAME} — ${STORE_TAGLINE}`, template: `%s · ${STORE_NAME}` },
-  description: "Тавилга, гэрэлтүүлэг, керамик, нэхмэл эдлэл, ноосон хувцас.",
+  description: DESCRIPTION,
+  openGraph: { siteName: STORE_NAME, locale: "mn_MN", type: "website", title: `${STORE_NAME} — ${STORE_TAGLINE}`, description: DESCRIPTION },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
