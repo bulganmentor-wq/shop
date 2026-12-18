@@ -85,6 +85,18 @@ function Divider() {
   );
 }
 
+/**
+ * Neon Auth stores `__Secure-` cookies. Some embedded browsers (e.g. an editor's
+ * preview pane on http://localhost) silently drop them: sign-in "succeeds" but
+ * no session exists. Detect that instead of bouncing back to this page forever.
+ */
+async function ensureSession() {
+  const res = await authClient.getSession().catch(() => null);
+  if (!res?.data?.session) {
+    throw { code: "COOKIE_BLOCKED" };
+  }
+}
+
 export function SignInForm() {
   const router = useRouter();
   const next = useNext();
@@ -98,6 +110,7 @@ export function SignInForm() {
     setError(null);
     try {
       await unwrap(authClient.signIn.email({ email: String(f.get("email")), password: String(f.get("password")) }));
+      await ensureSession();
       router.replace(next);
       router.refresh();
     } catch (err) {
@@ -148,6 +161,7 @@ export function SignUpForm() {
       await unwrap(
         authClient.signUp.email({ name: String(f.get("name")).trim(), email: String(f.get("email")).trim(), password }),
       );
+      await ensureSession();
       router.replace(next);
       router.refresh();
     } catch (err) {
