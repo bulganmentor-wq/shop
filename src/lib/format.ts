@@ -14,3 +14,25 @@ export function formatDateMn(input: Date | string): string {
 export function pluralItems(n: number) {
   return `${n} бараа`;
 }
+
+const UB_DATETIME = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Ulaanbaatar",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Ulaanbaatar time, compact: "2026.12.18 14:05". */
+export function formatDateTime(input: Date | string | null | undefined): string {
+  if (!input) return "—";
+  const parts = Object.fromEntries(UB_DATETIME.formatToParts(typeof input === "string" ? new Date(input) : input).map((p) => [p.type, p.value]));
+  return `${parts.year}.${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`;
+}
+
+/** Today's date in Ulaanbaatar as YYYY-MM-DD (offset days back). */
+export function ubDate(daysAgo = 0): string {
+  return new Date(Date.now() + 8 * 3600_000 - daysAgo * 86_400_000).toISOString().slice(0, 10);
+}

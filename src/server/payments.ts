@@ -1,14 +1,13 @@
 import "server-only";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import { revalidateTag } from "next/cache";
 import { db, type Tx } from "@/db";
 import { cartItems, carts, orderEvents, orderItems, orders, paymentEvents, payments } from "@/db/schema";
 import type { PaymentStatus } from "@/db/schema";
 import { STORE_NAME, orderNumber } from "@/lib/constants";
 import { env } from "@/lib/env";
 import { verify, VerifyError, type Invoice } from "@/lib/verifymn";
-import { CATALOG_TAG } from "./catalog";
 import { alertAdmin, queueEmail } from "./ops";
+import { stockChanged } from "./stock-cache";
 
 type Source = "checkout" | "callback" | "poll" | "cron" | "admin";
 
@@ -65,14 +64,6 @@ async function rereserveOrderTx(tx: Tx, orderId: number) {
 }
 
 const rows = (r: unknown) => (Array.isArray(r) ? r : ((r as { rows?: unknown[] }).rows ?? [])) as Record<string, unknown>[];
-
-function stockChanged() {
-  try {
-    revalidateTag(CATALOG_TAG, "max");
-  } catch {
-    /* outside a request scope (scripts/tests) */
-  }
-}
 
 // ─── Cancel ─────────────────────────────────────────────────────────────────
 /**

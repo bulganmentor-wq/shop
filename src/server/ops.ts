@@ -18,16 +18,23 @@ export async function rateLimit(key: string, limit: number, windowSec: number): 
   return Number(rows[0]?.count ?? 0) <= limit;
 }
 
-export type EmailType = "order.confirmation" | "order.late_payment_refund" | "admin.payment_alert";
+export type EmailType =
+  | "order.confirmation"
+  | "order.shipped"
+  | "order.delivered"
+  | "order.refunded"
+  | "order.late_payment_refund"
+  | "admin.payment_alert";
 
 /**
  * Outbox: records an email to send exactly once (dedupe key). Delivery via
  * Resend is wired in phase 9; until then rows stay `pending` — nothing is
  * logged as "sent" that was not sent. @example.com recipients are skipped.
  */
-export async function queueEmail(type: EmailType, dedupeKey: string, to: string | undefined, orderId?: number) {
-  if (!to || /@example\.com$/i.test(to)) return;
-  await db.insert(emails).values({ type, dedupeKey, to, orderId }).onConflictDoNothing({ target: emails.dedupeKey });
+export async function queueEmail(type: EmailType, dedupeKey: string, to: string | undefined, orderId?: number): Promise<boolean> {
+  if (!to || /@example\.com$/i.test(to)) return false;
+  const r = await db.insert(emails).values({ type, dedupeKey, to, orderId }).onConflictDoNothing({ target: emails.dedupeKey }).returning({ id: emails.id });
+  return r.length > 0;
 }
 
 /** Admin alert (balance, settings, amount mismatch, late payment without stock). */

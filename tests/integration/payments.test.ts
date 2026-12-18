@@ -21,6 +21,8 @@ vi.mock("@/db", () => ({
 vi.mock("next/cache", () => ({ revalidateTag: () => {}, cacheTag: () => {}, cacheLife: () => {} }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) }));
 vi.mock("@/lib/auth/guards", () => ({ getSessionUser: async () => null }));
+// Route handlers call connection() to opt out of prerendering; there is no request scope in tests.
+vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), connection: async () => {} }));
 
 import { sql } from "drizzle-orm";
 import { GET as callbackGET } from "@/app/api/verify/qpay/callback/route";
