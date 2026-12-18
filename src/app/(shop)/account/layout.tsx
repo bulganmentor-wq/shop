@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountNav, AccountNavFallback } from "@/components/account/account-nav";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Account shell: left nav. Authorisation happens in each page (requireUser), not here. */
 export default function AccountLayout({ children }: LayoutProps<"/account">) {

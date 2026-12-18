@@ -257,7 +257,25 @@ export async function markPaid(orderId: number, source: Source): Promise<MarkPai
   if (outcome === "late_paid") stockChanged();
   if (o?.userId) await clearOrderedFromCart(o.userId, orderId);
   await queueEmail("order.confirmation", `order.confirmation:${orderId}`, o?.email, orderId);
+  await alertLowStock(orderId);
   return { state: "paid" };
+}
+
+/**
+ * Low-stock alert, only once an order is PAID (an abandoned checkout's hold is
+ * never a sale). One email per variant per stock level, via the dedupe key.
+ */
+async function alertLowStock(orderId: number) {
+  try {
+    const res = await db.execute(sql`
+      SELECT v.id, v.stock FROM order_items oi
+      JOIN product_variants v ON v.id = oi.variant_id
+      WHERE oi.order_id = ${orderId} AND v.stock <= v.low_stock_threshold`);
+    const rows = (Array.isArray(res) ? res : (res as unknown as { rows: unknown[] }).rows) as { id: number; stock: number }[];
+    for (const v of rows) await alertAdmin("low_stock", `${v.id}:${v.stock}`, orderId);
+  } catch (e) {
+    console.error("[low-stock] check failed", e instanceof Error ? e.message : e);
+  }
 }
 
 /** Removes the ordered variants from the buyer's cart once the order is paid. */

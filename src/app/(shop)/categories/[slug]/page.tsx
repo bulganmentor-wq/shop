@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogListing, ListingSkeleton } from "@/components/shop/catalog-listing";
+import { STORE_NAME } from "@/lib/constants";
 import { getCategories } from "@/server/catalog";
 
 export async function generateStaticParams() {
@@ -17,6 +18,8 @@ export async function generateMetadata({ params }: PageProps<"/categories/[slug]
     title: cat.name,
     description: cat.description ?? undefined,
     alternates: { canonical: `/categories/${cat.slug}` },
+    // og:image comes from ./opengraph-image.tsx
+    openGraph: { title: `${cat.name} · ${STORE_NAME}`, description: cat.description ?? undefined, url: `/categories/${cat.slug}` },
   };
 }
 

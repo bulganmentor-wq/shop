@@ -10,6 +10,7 @@ Object.assign(process.env, {
   VERIFY_MN_MODE: "mock",
   VERIFY_MN_CALLBACK_SECRET: SECRET,
   CRON_SECRET: "cron-secret-for-tests-1234",
+  ADMIN_ALERT_EMAIL: "admin@shop.test",
 });
 
 const holder = vi.hoisted(() => ({ db: undefined as unknown }));
@@ -151,6 +152,21 @@ describe("payment confirmation", () => {
     expect(r.map((x) => x.state).sort()).toEqual(["already", "paid"]);
     expect((await order(id)).status).toBe("paid");
     expect(Number((await q<{ n: number }>(`select count(*)::int n from order_events where order_id = $1 and type = 'paid'`, [id]))[0].n)).toBe(1);
+  });
+
+  it("low-stock alert only for a paid order, once per variant and stock level; an abandoned checkout alerts nothing", async () => {
+    const lowAlerts = async () => (await q<{ dedupe_key: string }>(`select dedupe_key from emails where dedupe_key like 'admin:low_stock:%'`)).map((r) => r.dedupe_key);
+    // Abandoned: reserved stock drops to 0, hold expires, cron cancels.
+    const abandoned = await placed();
+    await q(`update orders set hold_expires_at = now() - interval '1 minute' where id = $1`, [abandoned]);
+    await reconcile();
+    expect(await lowAlerts()).toEqual([]);
+
+    const id = await placed(U2);
+    mockPayInvoice((await payment(id)).invoice_id);
+    await markPaid(id, "callback");
+    expect(await lowAlerts()).toEqual(["admin:low_stock:1:0"]);
+    expect(Number((await q<{ n: number }>(`select count(*)::int n from emails where type = 'order.confirmation'`))[0].n)).toBe(1);
   });
 
   it("callback + poll at once are processed exactly once", async () => {
