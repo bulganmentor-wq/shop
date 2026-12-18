@@ -120,14 +120,20 @@ export function PayPanel({
     <div className="grid gap-10 lg:grid-cols-[360px_1fr]">
       <div className="space-y-4">
         <div className="mx-auto aspect-square w-full max-w-[320px] overflow-hidden rounded-2xl bg-white p-4 ring-1 ring-border">
-          {qrImage ? (
+          {mock ? (
+            <div className="grid size-full place-items-center rounded-xl border-2 border-dashed border-caramel/60 p-4 text-center text-sm text-muted-foreground">
+              <span>
+                <span className="block font-mono text-2xl text-caramel">TEST QR</span>
+                Туршилтын горим: банкны аппаар уншуулах боломжгүй. Доорх «Төлсөн болгох (mock)» товчийг дарна уу.
+              </span>
+            </div>
+          ) : qrImage ? (
             // eslint-disable-next-line @next/next/no-img-element -- base64 PNG from Verify.MN
             <img src={`data:image/png;base64,${qrImage}`} alt={`${orderNo} төлбөрийн QR код`} className="size-full [image-rendering:pixelated]" />
           ) : (
             <div className="grid size-full place-items-center text-sm text-muted-foreground">QR бэлтгэж байна…</div>
           )}
         </div>
-        {mock && <p className="text-center text-xs text-caramel">Туршилтын (mock) горим: QR бодит биш.</p>}
         {urls.length > 0 && (
           <div className="space-y-2 lg:hidden">
             <p className="text-sm">Банкны аппаар нээх</p>
