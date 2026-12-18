@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { EbarimtPanel } from "@/components/account/ebarimt-panel";
 import { PageSkeleton } from "@/components/shop/page-skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/db";
@@ -12,7 +13,9 @@ import { orderItems } from "@/db/schema";
 import { requireUser } from "@/lib/auth/guards";
 import { DELIVERY, orderNumber } from "@/lib/constants";
 import { formatMnt } from "@/lib/format";
+import { SETTLED } from "@/lib/order-state";
 import { cn } from "@/lib/utils";
+import { receiptStatus } from "@/server/ebarimt";
 import { getOrderForUser, parseOrderId } from "@/server/orders";
 
 export const metadata: Metadata = { title: "Захиалга баталгаажлаа", robots: { index: false } };
@@ -35,7 +38,10 @@ async function SuccessContent({ params }: Pick<PageProps<"/checkout/success/[ord
   const order = orderId ? await getOrderForUser(orderId, user.id) : null;
   if (!order) notFound();
   if (order.status === "pending" || order.status === "cancelled") redirect(`/checkout/pay/${order.id}`);
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+  const [items, receipt] = await Promise.all([
+    db.select().from(orderItems).where(eq(orderItems.orderId, order.id)),
+    receiptStatus(order.id),
+  ]);
   const a = order.shippingAddress;
 
   return (
@@ -88,15 +94,24 @@ async function SuccessContent({ params }: Pick<PageProps<"/checkout/success/[ord
             {a.detail}
           </p>
         </div>
-        <div className="rounded-2xl bg-card p-6 text-sm ring-1 ring-border">
-          <h2 className="mb-2 font-sans text-sm font-medium">eBarimt</h2>
-          <p className="text-muted-foreground">
-            {order.ebarimtType === "org" ? `Байгууллага (${order.ebarimtRegNo})` : "Иргэн"}. Баримтыг энд харуулах боломж удахгүй нэмэгдэнэ.
-          </p>
-        </div>
+        {SETTLED.includes(order.status) ? (
+          <EbarimtPanel
+            orderId={order.id}
+            recipient={order.ebarimtType === "org" ? `Байгууллага (РД ${order.ebarimtRegNo})` : "Иргэн"}
+            issuedDdtd={receipt?.status === "issued" ? receipt.ddtd : null}
+          />
+        ) : (
+          <div className="rounded-2xl bg-card p-6 text-sm ring-1 ring-border">
+            <h2 className="mb-2 font-sans text-sm font-medium">eBarimt</h2>
+            <p className="text-muted-foreground">Баримтын мэдээлэл захиалгын дэлгэрэнгүйд харагдана.</p>
+          </div>
+        )}
       </section>
 
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href={`/account/orders/${order.id}`} className={cn(buttonVariants({ size: "lg" }), "h-12 rounded-full px-6")}>
+          Захиалга харах
+        </Link>
         <Link href="/products" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-full px-6")}>
           Дэлгүүр үргэлжлүүлэх
         </Link>

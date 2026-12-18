@@ -127,7 +127,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
               </p>
               <p>
                 Хүлээн авснаас хойш {REFUND_DAYS} хоногийн дотор буцаах хүсэлт гаргаж болно.{" "}
-                <Link href="/shipping-returns">Дэлгэрэнгүй</Link>
+                <Link href="/legal/shipping-returns">Дэлгэрэнгүй</Link>
               </p>
             </AccordionContent>
           </AccordionItem>
@@ -136,7 +136,16 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
       {/* Reviews */}
       <section id="reviews" className="mt-24 scroll-mt-24 border-t pt-12">
-        <h2 className="text-3xl">Сэтгэгдэл</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-3xl">Сэтгэгдэл</h2>
+          <p className="text-sm text-muted-foreground">
+            Худалдан авсан бол{" "}
+            <Link href="/account/orders" className="underline hover:text-foreground">
+              хүргэгдсэн захиалгаасаа
+            </Link>{" "}
+            сэтгэгдэл бичээрэй.
+          </p>
+        </div>
         {total === 0 ? (
           <p className="mt-4 text-muted-foreground">Одоогоор сэтгэгдэл алга.</p>
         ) : (
