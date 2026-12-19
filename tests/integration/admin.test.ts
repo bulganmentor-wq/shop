@@ -8,7 +8,7 @@ Object.assign(process.env, {
   NEON_AUTH_COOKIE_SECRET: "x".repeat(40),
   VERIFY_MN_MODE: "mock",
   VERIFY_MN_CALLBACK_SECRET: "test-callback-secret",
-  ADMIN_ALERT_EMAIL: "owner@shop.test",
+  ADMIN_ALERT_EMAIL: "owner@shop.mn",
 });
 
 const holder = vi.hoisted(() => ({ db: undefined as unknown }));
@@ -35,7 +35,7 @@ let t: T;
 
 const U1 = "11111111-1111-1111-1111-111111111111";
 const ADMIN = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
-const user = (id: string): SessionUser => ({ id, email: "buyer@shop.test", name: "Тест", image: null, isAdmin: false });
+const user = (id: string): SessionUser => ({ id, email: "buyer@shop.mn", name: "Тест", image: null, isAdmin: false });
 const input: CheckoutInput = {
   name: "Бат Болд",
   phone: "99112233",
@@ -75,7 +75,7 @@ beforeEach(async () => {
   holder.db = t.db;
   resetMock();
   await t.client.exec(`
-    insert into neon_auth."user"(id, email, role) values ('${U1}', 'buyer@shop.test', 'user'), ('${ADMIN}', 'admin@shop.test', 'admin');
+    insert into neon_auth."user"(id, email, role) values ('${U1}', 'buyer@shop.mn', 'user'), ('${ADMIN}', 'admin@shop.mn', 'admin');
     insert into categories(slug, name) values ('c', 'C');
     insert into products(slug, name, category_id, description, brand, status) values ('vase', 'Ваар', 1, 'd', 'Maison', 'active');
     insert into product_variants(product_id, sku, price_mnt, stock) values (1, 'VASE', 68000, 1);

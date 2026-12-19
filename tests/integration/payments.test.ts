@@ -10,7 +10,7 @@ Object.assign(process.env, {
   VERIFY_MN_MODE: "mock",
   VERIFY_MN_CALLBACK_SECRET: SECRET,
   CRON_SECRET: "cron-secret-for-tests-1234",
-  ADMIN_ALERT_EMAIL: "admin@shop.test",
+  ADMIN_ALERT_EMAIL: "admin@shop.mn",
 });
 
 const holder = vi.hoisted(() => ({ db: undefined as unknown }));
@@ -38,7 +38,7 @@ let t: T;
 
 const U1 = "11111111-1111-1111-1111-111111111111";
 const U2 = "22222222-2222-2222-2222-222222222222";
-const user = (id: string): SessionUser => ({ id, email: `${id.slice(0, 4)}@shop.test`, name: "Тест", image: null, isAdmin: false });
+const user = (id: string): SessionUser => ({ id, email: `${id.slice(0, 4)}@shop.mn`, name: "Тест", image: null, isAdmin: false });
 const input: CheckoutInput = {
   name: "Бат Болд",
   phone: "99112233",
@@ -78,7 +78,7 @@ beforeEach(async () => {
   s.failNextCreates = [];
   s.createCalls = 0;
   await t.client.exec(`
-    insert into neon_auth."user"(id, email) values ('${U1}', 'a@shop.test'), ('${U2}', 'b@shop.test');
+    insert into neon_auth."user"(id, email) values ('${U1}', 'a@shop.mn'), ('${U2}', 'b@shop.mn');
     insert into categories(slug, name) values ('c', 'C');
     insert into products(slug, name, category_id, description, brand, status) values ('vase', 'Ваар', 1, 'd', 'Maison', 'active');
     insert into product_variants(product_id, sku, price_mnt, stock) values (1, 'VASE', 68000, 1);
@@ -136,7 +136,7 @@ describe("checkout & stock", () => {
   });
 
   it("402 insufficient balance alerts the admin (no retry)", async () => {
-    process.env.ADMIN_ALERT_EMAIL = "owner@shop.test";
+    process.env.ADMIN_ALERT_EMAIL = "owner@shop.mn";
     mockState().failNextCreates = [new VerifyError(402, "INSUFFICIENT_BALANCE", "balance")];
     const res = await placeOrder(user(U1), await cartFor(U1, [[1, 1]]), input);
     expect(res.ok).toBe(false);

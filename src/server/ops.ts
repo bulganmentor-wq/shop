@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { emails } from "@/db/schema";
+import { isUndeliverable } from "@/lib/email-address";
 import { env } from "@/lib/env";
 import { kickEmailDelivery } from "./email";
 
@@ -37,10 +38,10 @@ export type EmailType =
  * Outbox: records an email to send exactly once (dedupe key). Delivery
  * (server/email.ts) runs right after the response when possible and from the
  * cron otherwise; a row is "sent" only after Resend accepted it.
- * @example.com recipients are never queued.
+ * Seed / test recipients (@example.com, *.test …) are never queued.
  */
 export async function queueEmail(type: EmailType, dedupeKey: string, to: string | undefined, orderId?: number): Promise<boolean> {
-  if (!to || /@example\.com$/i.test(to)) return false;
+  if (!to || isUndeliverable(to)) return false;
   const r = await db.insert(emails).values({ type, dedupeKey, to, orderId }).onConflictDoNothing({ target: emails.dedupeKey }).returning({ id: emails.id });
   if (r.length > 0) kickEmailDelivery();
   return r.length > 0;
