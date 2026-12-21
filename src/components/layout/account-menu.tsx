@@ -41,7 +41,7 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
         <DropdownMenuSeparator />
         {user.isAdmin && (
           <DropdownMenuItem render={<Link href="/admin" />}>
-            <LayoutDashboard /> Хянах самбар
+            <LayoutDashboard /> Админ самбар
           </DropdownMenuItem>
         )}
         <DropdownMenuItem render={<Link href="/account" />}>
